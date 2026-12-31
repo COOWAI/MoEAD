@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoEAD: Efficient Heterogeneous Behavior Mixture-of-Experts for Real-Time End-to-End Diffusion Driving</title>
+  <meta name="description" content="MoEAD pairs a 12.56M heterogeneous behavior MoE diffusion decoder with training-only AnchorGrad coordination, achieving 90.04 PDMS on NAVSIM navtest at 110.4 FPS (FP32 CUDA Graph) and 322 MB VRAM.">
+  <meta name="theme-color" content="#0b162c">
+  <meta property="og:title" content="MoEAD: Efficient Heterogeneous Behavior Mixture-of-Experts for Real-Time End-to-End Diffusion Driving">
+  <meta property="og:description" content="90.04 PDMS on NAVSIM navtest · 110.4 FPS (CUDA Graph FP32) · 322 MB VRAM · 12.56M trainable decoder parameters.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://coowai.github.io/MoEAD/assets/figures/social.webp">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/figures/fig2_architecture.webp" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="MoEAD home">
+      <span class="brand-mark">M</span>
+      <span>MoEAD</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#results">Results</a>
+      <a href="#qualitative">Qualitative</a>
+      <a href="#inference">Inference</a>
+      <a href="#bibtex">Cite</a>
+    </nav>
+    <a class="header-action" href="paper.pdf" target="_blank" rel="noopener">Read Paper ↗</a>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero section-shell" id="top">
+      <div class="eyebrow">
+        <span class="status-dot"></span>
+        <span>arXiv:2612.43201 · Tongji University &amp; Coowa Robotics</span>
+      </div>
+      <h1>MoEAD: Efficient <em>Heterogeneous Behavior MoE</em> for Real-Time Diffusion Driving</h1>
+      <p class="hero-subtitle">
+        Architectural specialization and shared computation — <strong>without billion-parameter VLAs or online RL</strong>.
+        Four behavior-specialized experts atop a frozen ResNet-34 backbone generate <strong>120 trajectories</strong> in a single two-step DDIM rollout.
+      </p>
+
+      <div class="authors-block">
+        <div class="authors-list">
+          <span>Runxi Zhang<sup>1</sup></span>
+          <span>Hengke Chen<sup>2</sup></span>
+          <span>Wenlong Liao<sup>2</sup></span>
+          <span>Hui Xue<sup>2,*</sup></span>
+          <span>Wenhao Li<sup>3</sup></span>
+          <span>Bo Jin<sup>1,3,†</sup></span>
+        </div>
+        <p class="affiliations">
+          <sup>1</sup>Shanghai Research Institute for Intelligent Autonomous Systems, Tongji University
+          <span>·</span>
+          <sup>2</sup>Coowa Robotics Co., Ltd.
+          <span>·</span>
+          <sup>3</sup>School of Computer Science and Technology, Tongji University
+        </p>
+        <p class="affil-notes"><sup>*</sup>Project lead &nbsp;&nbsp; <sup>†</sup>Corresponding author</p>
+      </div>
+
+      <div class="hero-actions">
+        <a class="button button-arxiv" href="https://arxiv.org/abs/2612.43201" target="_blank" rel="noopener">↗ arXiv:2612.43201</a>
+        <a class="button button-primary" href="paper.pdf" target="_blank" rel="noopener">Paper PDF</a>
+        <a class="button" href="https://github.com/COOWAI/MoEAD" target="_blank" rel="noopener">GitHub (Inference)</a>
+        <a class="button" href="#inference">Reproduce Eval</a>
+        <a class="button" href="#bibtex">BibTeX</a>
+      </div>
+
+      <div class="metric-strip" aria-label="Headline NAVSIM v1.1 navtest and RTX PRO 6000 efficiency metrics">
+        <div>
+          <strong>90.04<span>PDMS</span></strong>
+          <span>Peak NAVSIM navtest score (89.98 ± 0.06 3-seed mean, no RL)</span>
+        </div>
+        <div>
+          <strong>110.4<span>FPS</span></strong>
+          <span>9.06 ms FP32 CUDA Graph (39.2 FPS Eager · 322 MB VRAM)</span>
+        </div>
+        <div>
+          <strong>12.56<span>M</span></strong>
+          <span>Trainable decoder params atop frozen ResNet-34 (+1.0 ms for 5× pool)</span>
+        </div>
+        <div>
+          <strong>167<span>×</span></strong>
+          <span>Faster than 8.4B WAM-Diff at default precision (82× less VRAM)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract Band -->
+    <section class="intro-band">
+      <div class="section-shell intro-grid">
+        <p class="section-kicker">Abstract</p>
+        <p class="intro-statement">How can a compact end-to-end planner cover diverse driving maneuvers within a strict real-time inference budget?</p>
+        <p class="intro-detail">
+          Rather than scaling to billion-parameter vision-language-action (VLA) models, <strong>MoEAD</strong> pairs a warm-started shared diffusion base with four <strong>modality-isolated heterogeneous behavior experts</strong> (<em>Progress, Turn, Yield, Lane Change</em>) under per-trajectory Top-2 routing — generating 6 × 20 candidates in one two-step DDIM pass. During training, our zero-inference-cost coordinator <strong>AnchorGrad</strong> eliminates multi-branch gradient conflict with a provable primary-alignment bound. Across all <strong>12,146 NAVSIM navtest</strong> scenes, MoEAD averages <strong>89.98 PDMS</strong> (peak <strong>90.04</strong>) while running at <strong>39.2 FPS</strong> eager FP32 and <strong>110.4 FPS</strong> with lossless FP32 CUDA Graph replay.
+        </p>
+      </div>
+    </section>
+
+    <!-- Hero Architecture Figure -->
+    <section class="section-shell teaser-section" id="overview">
+      <figure class="teaser-frame">
+        <div class="figure-topline">
+          <span>Figure 2 · Overall MoEAD Pipeline, Hetero-MoE Decoder Layer &amp; Training-Only AnchorGrad</span>
+          <button class="text-button zoom-button" data-image="assets/figures/fig2_architecture.webp" data-alt="Figure 2: Overall MoEAD architecture, Hetero-MoE decoder layer, and training-only AnchorGrad coordination">Enlarge ↗</button>
+        </div>
+        <img class="zoomable" src="assets/figures/fig2_architecture.webp" alt="Figure 2: Overall MoEAD architecture, Hetero-MoE decoder layer, and training-only AnchorGrad coordination" fetchpriority="high" decoding="async">
+      </figure>
+      <p class="caption center">
+        A frozen ResNet-34 TransFuser backbone encodes multi-modal camera, LiDAR, and ego inputs once per frame. The 2-layer Hetero-MoE Decoder shares the first denoising step and decodes six behavior pools in parallel on the terminal step, followed by a frozen 435K Ranker and zero-parameter 0.25 m Safety Check.
+      </p>
+    </section>
+
+    <!-- Motivation & 3 Pillars -->
+    <section class="section-shell section" style="padding-top:24px">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">01 · Beyond Model Scaling</p>
+          <h2>Why monolithic decoders &amp; homogeneous MoEs stall.</h2>
+        </div>
+        <p>Repeated sampling from a single decoder drops PDMS from 88.88 to 88.80, while homogeneous FFN experts suffer representation and gradient interference.</p>
+      </div>
+
+      <div class="pillar-grid">
+        <article class="pillar-card">
+          <span class="card-number">Mechanism 01 · Architecture</span>
+          <h3>Heterogeneous Behavior MoE</h3>
+          <p>Each of the four experts queries only maneuver-relevant scene modalities — lookahead BEV, bilateral road-edge BEV, dynamic agent attention, or a BEV→Agent cascade — terminating in zero-initialized residual projections for exact Epoch-0 equivalence.</p>
+          <span class="pillar-badge">12.56M trainable · +1.0 ms for 20→100c</span>
+        </article>
+        <article class="pillar-card">
+          <span class="card-number">Mechanism 02 · Optimization</span>
+          <h3>AnchorGrad (Training-Only)</h3>
+          <p>Resolves 34–152× gradient norm hijacking and opposing Progress-vs.-Yield gradients via stop-grad classification decoupling, relative norm capping, and a primary-centered trust region guaranteeing cos(g*, g₀) ≥ 0.866.</p>
+          <span class="pillar-badge">0.00% head conflict · 0.00 ms infer cost</span>
+        </article>
+        <article class="pillar-card">
+          <span class="card-number">Mechanism 03 · Deployment</span>
+          <h3>SafeBank-100 &amp; 0.25 m Safety</h3>
+          <p>Excludes aggressive standalone Progress plans from selection (keeping Progress active inside Fused via Top-2 routing) and reuses the frozen 0.25 m semantic BEV head to verify all 4 vehicle corners across 8 waypoints.</p>
+          <span class="pillar-badge">0 extra params · 0.066 ms CUDA Graph</span>
+        </article>
+      </div>
+
+      <figure class="figure-card">
+        <div class="figure-topline">
+          <span>Figure 1 · Comparison of End-to-End Diffusion Planning Paradigms</span>
+          <button class="text-button zoom-button" data-image="assets/figures/fig1_motivation.webp" data-alt="Figure 1: Monolithic decoder vs. homogeneous FFN MoE with gradient conflicts vs. MoEAD">Enlarge ↗</button>
+        </div>
+        <img class="zoomable" src="assets/figures/fig1_motivation.webp" alt="Figure 1: Monolithic decoder vs. homogeneous FFN MoE with gradient conflicts vs. MoEAD" loading="lazy" decoding="async">
+      </figure>
+    </section>
+
+    <!-- Architecture & Interactive Expert Inspector -->
+    <section class="expert-band" id="architecture">
+      <div class="section-shell section">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">02 · Heterogeneous Specialization</p>
+            <h2>Inspect each behavior expert.</h2>
+          </div>
+          <p>Select any branch to examine its modality isolation, spatial probing geometry, and causal single-branch evaluation on 12,146 navtest scenes.</p>
+        </div>
+
+        <div class="expert-layout">
+          <div class="expert-tabs" role="group" aria-label="Select MoEAD behavior branch">
+            <button class="expert-tab active" data-expert="progress" aria-pressed="true">
+              <span>E1</span><strong>Progress Expert</strong><small>BEV lookahead + ego status</small>
+            </button>
+            <button class="expert-tab" data-expert="turn" aria-pressed="false">
+              <span>E2</span><strong>Turn Expert</strong><small>±1.5 m bilateral BEV geometry</small>
+            </button>
+            <button class="expert-tab" data-expert="yield" aria-pressed="false">
+              <span>E3</span><strong>Yield Expert</strong><small>Dynamic agents + ego status</small>
+            </button>
+            <button class="expert-tab" data-expert="lanechange" aria-pressed="false">
+              <span>E4</span><strong>Lane-Change Expert</strong><small>BEV corridor → agent gap</small>
+            </button>
+            <button class="expert-tab" data-expert="shared" aria-pressed="false">
+              <span>SB</span><strong>Shared Diffusion Base</strong><small>Always-active safety anchor</small>
+            </button>
+          </div>
+          <div class="expert-detail-card" id="expert-detail-card" aria-live="polite"></div>
+        </div>
+
+        <div class="optimizer-detail">
+          <div class="optimizer-copy">
+            <p class="section-kicker">Training-Only Coordination</p>
+            <h3>AnchorGrad eliminates multi-branch gradient conflict.</h3>
+            <p>
+              Unlike symmetric solvers (Nash-MTL, Aligned-MTL) that pull the primary fused representation toward auxiliary branches (lowering primary cosine alignment to 0.57–0.64), AnchorGrad centers a trust ball of radius <em>c</em>‖<em>g</em>₀‖ directly on the primary gradient <em>g</em>₀.
+            </p>
+            <ul class="mechanism-list">
+              <li><span>BOUND</span>Provable alignment cos(g*, g₀) ≥ √(1 − c²) = 0.866 at c = 0.5 (empirical 0.90).</li>
+              <li><span>CONFLICT</span>Shared-base Progress vs. Yield conflict drops 21.9% → 0.0%; shared-head conflict is 0.00%.</li>
+              <li><span>ZERO COST</span>Disabled completely at deployment — 0.00 ms latency and 0 extra parameters.</li>
+            </ul>
+          </div>
+          <figure class="figure-card" style="margin:0">
+            <div class="figure-topline">
+              <span>Figure 3 · Gradient Conflict Evolution &amp; Shared-Head Cosine Alignment</span>
+              <button class="text-button zoom-button" data-image="assets/figures/fig3_grad_conflict.webp" data-alt="Figure 3: Shared-base raw conflict evolution over Epochs 0-20 and shared-head cosine alignment">Enlarge ↗</button>
+            </div>
+            <img class="zoomable" src="assets/figures/fig3_grad_conflict.webp" alt="Figure 3: Shared-base raw conflict evolution over Epochs 0-20 and shared-head cosine alignment" loading="lazy" decoding="async">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results & Runtime Efficiency Band -->
+    <section class="results-section" id="results">
+      <div class="section-shell section">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">03 · Benchmarks &amp; Real-Time Efficiency</p>
+            <h2>90.04 PDMS at 110.4 FPS.</h2>
+          </div>
+          <p>Evaluated across all 12,146 closed-loop NAVSIM v1.1 navtest scenes and profiled at batch size 1 on a single NVIDIA RTX PRO 6000 GPU.</p>
+        </div>
+
+        <div class="result-toolbar">
+          <div class="segmented" role="group" aria-label="Select benchmark metric">
+            <button class="active" data-metric="pdms" aria-pressed="true">PDMS ↑</button>
+            <button data-metric="dac" aria-pressed="false">DAC ↑</button>
+            <button data-metric="ep" aria-pressed="false">Ego Progress ↑</button>
+            <button data-metric="fps" aria-pressed="false">Throughput (FPS) ↑</button>
+          </div>
+          <span id="metric-description"></span>
+        </div>
+
+        <div class="results-layout">
+          <div class="bar-chart" id="benchmark-chart" aria-live="polite"></div>
+          <aside class="result-note">
+            <span class="note-label">Multi-Seed &amp; Hardware Parity</span>
+            <strong>89.98 ± 0.06</strong>
+            <p>3-seed mean PDMS on 12,146 navtest scenes (Seeds 42/43/44: 89.90 / 90.04 / 90.02).</p>
+            <hr>
+            <strong>+1.0 ms</strong>
+            <p>Marginal Eager FP32 cost to expand MoEAD from 20 to 100 candidates, vs. +23.0 ms for 5-draw DiffusionDrive.</p>
+            <hr>
+            <strong>100.0% Parity</strong>
+            <p>Static FP32 CUDA Graph replay (9.06 ms, 110.4 FPS) matches Eager FP32 Top-1 selection on 200/200 real navtest scenes (0.000000 m ADE).</p>
+          </aside>
+        </div>
+
+        <!-- Expandable Table 1 -->
+        <details class="details-panel" open>
+          <summary>Full Closed-Loop Comparison on 12,146 NAVSIM navtest Scenes (Table 1) <span>+</span></summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Venue</th>
+                  <th>Backbone</th>
+                  <th>#Cand.</th>
+                  <th>NC ↑</th>
+                  <th>DAC ↑</th>
+                  <th>TTC ↑</th>
+                  <th>Comf. ↑</th>
+                  <th>EP ↑</th>
+                  <th>PDMS ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="group-row"><td colspan="10">Published ResNet-34 Methods (End-to-End Trained)</td></tr>
+                <tr><td>UniAD</td><td>CVPR'23</td><td>R34</td><td>1</td><td>97.8</td><td>91.9</td><td>92.9</td><td>100.0</td><td>78.8</td><td>83.4</td></tr>
+                <tr><td>TransFuser</td><td>TPAMI'23</td><td>R34</td><td>1</td><td>97.7</td><td>92.8</td><td>92.8</td><td>100.0</td><td>79.2</td><td>84.0</td></tr>
+                <tr><td>Hydra-MDP</td><td>arXiv'24</td><td>R34</td><td>8192</td><td>98.3</td><td>96.0</td><td>94.6</td><td>100.0</td><td>78.7</td><td>86.5</td></tr>
+                <tr><td>ARTEMIS (MoE)</td><td>RA-L'26</td><td>R34</td><td>1</td><td>98.3</td><td>95.1</td><td>94.3</td><td>100.0</td><td>81.4</td><td>87.0</td></tr>
+                <tr><td>WoTE</td><td>ICCV'25</td><td>R34</td><td>256</td><td>98.5</td><td>96.8</td><td>94.9</td><td>99.9</td><td>81.9</td><td>88.3</td></tr>
+                <tr><td>DiffusionDrive</td><td>CVPR'25</td><td>R34</td><td>20</td><td>98.2</td><td>96.2</td><td>94.7</td><td>100.0</td><td>82.2</td><td>88.1</td></tr>
+                <tr><td>ResAD</td><td>CVPR'26</td><td>R34</td><td>200</td><td>98.0</td><td>97.5</td><td>94.1</td><td>100.0</td><td>83.3</td><td>88.8</td></tr>
+                <tr><td>BeyondDrive</td><td>ECCV'26</td><td>R34</td><td>20</td><td>98.2</td><td>97.4</td><td>94.8</td><td>100.0</td><td>83.4</td><td>89.2</td></tr>
+                <tr class="group-row"><td colspan="10">Aligned Local Baselines (Shared Frozen R34 Backbone &amp; Frozen 435K Ranker)</td></tr>
+                <tr><td>DiffusionDrive (local native repro.)</td><td>CVPR'25</td><td>Frozen R34</td><td>20</td><td>98.23</td><td>96.25</td><td>94.75</td><td>99.98</td><td>82.23</td><td>88.09</td></tr>
+                <tr><td>DiffusionDrive + Ranker (1-draw)</td><td>Baseline</td><td>Frozen R34</td><td>20</td><td>98.12</td><td>97.01</td><td>93.72</td><td>99.98</td><td>84.29</td><td>88.88</td></tr>
+                <tr><td>DiffusionDrive + Ranker (6-draw)</td><td>Baseline</td><td>Frozen R34</td><td>120</td><td>98.09</td><td>96.92</td><td>93.63</td><td>99.97</td><td>84.34</td><td>88.80</td></tr>
+                <tr><td>External Multi-Expert (6 decoders) + Ranker</td><td>Baseline</td><td>Frozen R34</td><td>120</td><td>97.94</td><td>97.45</td><td>93.60</td><td>99.79</td><td>85.29</td><td>89.39</td></tr>
+                <tr class="group-row"><td colspan="10">Ours (Shared Frozen R34 Backbone, Supervised Training Without Online RL)</td></tr>
+                <tr><td>MoEAD (Native, w/o Ranker/Safety, z=0)</td><td>Ours</td><td>Frozen R34</td><td>20</td><td>98.15</td><td>96.19</td><td>94.65</td><td>100.00</td><td>83.57</td><td>88.55</td></tr>
+                <tr><td>MoEAD-20 (Fused only + Selector)</td><td>Ours</td><td>Frozen R34</td><td>20</td><td>98.06</td><td>97.46</td><td>93.90</td><td>99.98</td><td>85.52</td><td>89.69</td></tr>
+                <tr><td>MoEAD-120 (All 6 branches + Selector)</td><td>Ours</td><td>Frozen R34</td><td>120</td><td>98.06</td><td>97.70</td><td>93.97</td><td>99.98</td><td>85.77</td><td>89.96</td></tr>
+                <tr class="highlight-row"><td>MoEAD (Full, SafeBank-100 + Selector)</td><td>Ours</td><td>Frozen R34</td><td>100</td><td>98.11</td><td>97.72</td><td>94.20</td><td>99.98</td><td>85.68</td><td>90.04</td></tr>
+                <tr class="group-row"><td colspan="10">Cross-Paradigm References (Heavier Backbones, Online RL, or Billion-Scale VLAs)</td></tr>
+                <tr><td>GoalFlow / ResAD (VoVNet-99)</td><td>CVPR'25/'26</td><td>V2-99</td><td>256 / 200</td><td>98.4 / 98.9</td><td>98.3 / 97.8</td><td>94.6 / 94.9</td><td>100 / 100</td><td>85.0 / 87.0</td><td>90.3 / 90.6</td></tr>
+                <tr><td>DiffusionDriveV2 (+ online GRPO)</td><td>arXiv'25</td><td>R34</td><td>20</td><td>98.3</td><td>97.9</td><td>94.8</td><td>99.9</td><td>87.5</td><td>91.2</td></tr>
+                <tr><td>WAM-Diff (w/o RL → + online GSPO)</td><td>arXiv'25</td><td>LLaDA-8.4B</td><td>1</td><td>98.0 / 99.1</td><td>95.5 / 98.3</td><td>94.2 / 96.5</td><td>99.4 / 99.9</td><td>80.7 / 84.4</td><td>86.6 / 91.0</td></tr>
+              </tbody>
+            </table>
+            <p class="table-caption">Selector denotes the frozen 435K Trajectory Ranker combined with the zero-parameter 0.25 m Safety Check. Across 3 independent noise seeds (42, 43, 44), MoEAD SafeBank-100 averages 89.98 ± 0.06 PDMS.</p>
+          </div>
+        </details>
+
+        <!-- Expandable Runtime Table 6 -->
+        <details class="details-panel">
+          <summary>Single-Frame Runtime, Peak VRAM &amp; CUDA Graph Breakdown (Tables 6 &amp; 9) <span>+</span></summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method (batch_size=1, RTX PRO 6000)</th>
+                  <th>Params Total / Active</th>
+                  <th>Peak VRAM ↓</th>
+                  <th>Eager FP32 (ms) ↓</th>
+                  <th>Eager FPS ↑</th>
+                  <th>CUDA Graph FP32 (ms) ↓</th>
+                  <th>CUDA Graph FPS ↑</th>
+                  <th>PDMS ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>DriveMoE* (3B VLA MoE)</td><td>3,921 M</td><td>7,613 MB</td><td>265.7</td><td>3.8</td><td>—</td><td>—</td><td>—‡</td></tr>
+                <tr><td>WAM-Diff* (8.4B VLA MoE)</td><td>9,143 M</td><td>26,398 MB</td><td>4,256.6</td><td>0.23</td><td>—</td><td>—</td><td>91.0 (+RL)</td></tr>
+                <tr><td>DiffusionDrive (Native 20c)</td><td>60.7 M</td><td>289 MB</td><td>13.1</td><td>76.2</td><td>5.5</td><td>182.3</td><td>88.09</td></tr>
+                <tr><td>DiffusionDrive (5-draw 100c + Ranker)</td><td>61.2 / 60.9 M</td><td>290 MB</td><td>36.7</td><td>27.3</td><td>10.5</td><td>95.0</td><td>88.81</td></tr>
+                <tr><td>Homogeneous 4×FFN MoE (bare Ranker)</td><td>70.0 / 65.4 M</td><td>324 MB</td><td>19.3</td><td>51.8</td><td>7.2</td><td>139.3</td><td>89.41</td></tr>
+                <tr><td>MoEAD-20 (20c + Selector)</td><td>69.5 / 65.1 M</td><td>322 MB</td><td>24.5</td><td>40.9</td><td>8.8</td><td>113.8</td><td>89.69</td></tr>
+                <tr class="highlight-row"><td>MoEAD (Full SafeBank-100 + Selector)</td><td>69.5 / 65.1 M</td><td>322 MB</td><td>25.5</td><td>39.2</td><td>9.1</td><td>110.4</td><td>90.04</td></tr>
+              </tbody>
+            </table>
+            <p class="table-caption">*DriveMoE (‡evaluated on Bench2Drive) and WAM-Diff are benchmarked under their default reduced-precision settings. Under FP32 CUDA Graph replay, stage latencies for Full MoEAD are: Perception 4.23 ms (46.8%) + 2-Step Decoder 4.59 ms (50.7%) + Ranker 0.164 ms (1.8%) + 0.25 m Safety Check 0.066 ms (0.7%) = 9.06 ms (110.4 FPS). FP16 CUDA Graph reaches 7.19 ms (139.1 FPS).</p>
+          </div>
+        </details>
+
+        <!-- Figure 5 -->
+        <div class="pareto-wrap">
+          <figure class="figure-card">
+            <div class="figure-topline">
+              <span>Figure 5 · Single-Branch Specialization Heatmap &amp; Accuracy–Latency Pareto Frontier</span>
+              <button class="text-button zoom-button" data-image="assets/figures/fig5_expert_pareto.webp" data-alt="Figure 5: Single-branch specialization heatmap and accuracy-latency Pareto frontier">Enlarge ↗</button>
+            </div>
+            <img class="zoomable" src="assets/figures/fig5_expert_pareto.webp" alt="Figure 5: Single-branch specialization heatmap and accuracy-latency Pareto frontier" loading="lazy" decoding="async">
+          </figure>
+          <p class="caption">
+            Left: Column-normalized closed-loop sub-metric heatmap across individual 20-candidate branches (red borders mark #1 per metric), confirming clear diagonal specialization. Right: Accuracy–latency Pareto frontier (log scale) — MoEAD pushes past 90 PDMS deep inside the real-time regime (≤ 33 ms / ≥ 30 FPS).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qualitative Urban Scenarios -->
+    <section class="qual-section" id="qualitative">
+      <div class="section-shell section">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">04 · Qualitative Closed-Loop Comparisons</p>
+            <h2>Urban maneuvers, scene by scene.</h2>
+          </div>
+          <p>Stitched front-view cameras and closed-loop BEV rollouts comparing Human GT, monolithic DiffusionDrive, and MoEAD on NAVSIM navtest.</p>
+        </div>
+
+        <div class="road-layout">
+          <div class="road-selector" role="group" aria-label="Select urban scenario">
+            <button class="active" data-scene="1" aria-pressed="true">
+              <span>01</span><strong>Unprotected left turn</strong><small>Turn expert bilateral boundary probing</small>
+            </button>
+            <button data-scene="2" aria-pressed="false">
+              <span>02</span><strong>Dynamic vehicle cut-in</strong><small>Yield expert anticipates merging SUV</small>
+            </button>
+            <button data-scene="3" aria-pressed="false">
+              <span>03</span><strong>Narrow parked corridor</strong><small>Lane-Change expert + 0.25 m safety check</small>
+            </button>
+            <button data-scene="4" aria-pressed="false">
+              <span>04</span><strong>Sharp right turn</strong><small>Avoids inner-curb grazing</small>
+            </button>
+          </div>
+
+          <figure class="road-viewer">
+            <div class="qual-legend">
+              <span><i class="leg-gt"></i>Human GT</span>
+              <span><i class="leg-sel"></i>Selected Trajectory</span>
+              <span><i class="leg-pool"></i>Multi-Behavior Pool</span>
+              <span><i class="leg-zone"></i>Critical Clearance Zone</span>
+              <div class="qual-controls">
+                <button class="text-button" id="qual-all-btn" aria-pressed="false">View 2×2 grid</button>
+                <button class="text-button zoom-button" id="qual-zoom" data-image="assets/scenes/scene-1-left-turn.webp" data-alt="Unprotected left turn closed-loop comparison">Enlarge ↗</button>
+              </div>
+            </div>
+            <img id="qual-image" class="zoomable" src="assets/scenes/scene-1-left-turn.webp" alt="Unprotected left turn closed-loop comparison: Human GT, DiffusionDrive, and MoEAD" loading="lazy" decoding="async">
+            <figcaption id="qual-caption">
+              <strong>01 · Unprotected left turn:</strong> Monolithic DiffusionDrive under-steers toward oncoming traffic, whereas MoEAD leverages bilateral road-boundary sampling (±1.5 m) in its Turn expert to track the target-lane arc smoothly.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inference & Reproduction Quick Start -->
+    <section class="section-shell section" id="inference">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">05 · Inference &amp; Evaluation Release</p>
+          <h2>Reproduce every navtest &amp; runtime number.</h2>
+        </div>
+        <p>Lightweight inference-only codebase engineered for out-of-the-box verification, 12,146-scene NAVSIM evaluation, and CUDA Graph profiling.</p>
+      </div>
+
+      <div class="code-grid">
+        <div class="release-scope-box">
+          <h3>What's in the public repository</h3>
+          <p>To keep deployment and evaluation verification clean and focused, the GitHub release includes the complete inference stack and evaluation scripts (training pipelines are not included):</p>
+          <ul class="scope-list">
+            <li><b>quick_demo.py</b><span>Zero-dataset &lt;3s CPU/GPU architecture &amp; selector verification</span></li>
+            <li><b>eval_navtest_3seed.py</b><span>Main 3-seed (42, 43, 44) 12,146-scene navtest evaluator</span></li>
+            <li><b>eval_ablation_suite.py</b><span>Single-expert causal isolation &amp; Leave-One-Out audit</span></li>
+            <li><b>eval_deterministic.py</b><span>Deterministic z=0 &amp; antithetic 2-draw verification</span></li>
+            <li><b>benchmark_runtime.py</b><span>RTX PRO 6000 Eager &amp; CUDA Graph FP32 latency + parity</span></li>
+          </ul>
+          <div class="citation-actions">
+            <a class="button button-primary" href="https://github.com/COOWAI/MoEAD" target="_blank" rel="noopener">Browse GitHub Repo ↗</a>
+            <a class="button" href="https://github.com/COOWAI/MoEAD/blob/main/EVALUATION.md" target="_blank" rel="noopener">Evaluation Guide</a>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-top">
+            <span>shell · inference &amp; evaluation quick start</span>
+            <button class="text-button" id="copy-infer">Copy commands</button>
+          </div>
+<pre id="infer-code"># 1. Install inference package
+git clone https://github.com/COOWAI/MoEAD.git && cd MoEAD
+pip install -r requirements.txt && pip install -e .
+
+# 2. Zero-dataset standalone inference verification (&lt;3s, CPU or GPU)
+python scripts/quick_demo.py
+
+# 3. Reproduce full 12,146-scene NAVSIM navtest 3-seed evaluation
+export MOEAD_ASSETS_DIR=/path/to/moead_assets
+export MOEAD_DATA_DIR=/path/to/navsim_data
+
+python scripts/eval_navtest_3seed.py \
+    --config configs/moead_r34.json \
+    --decoder-checkpoint ${MOEAD_ASSETS_DIR}/checkpoints/moead_best.pt \
+    --output outputs/eval_navtest_3seed.json
+
+# 4. Benchmark batch_size=1 Eager &amp; CUDA Graph FP32 latency + parity
+python scripts/benchmark_runtime.py \
+    --config configs/moead_r34.json \
+    --decoder-checkpoint ${MOEAD_ASSETS_DIR}/checkpoints/moead_best.pt \
+    --output outputs/runtime_bench.json</pre>
+          <span class="copy-status" id="infer-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX Citation -->
+    <section class="citation-section" id="bibtex">
+      <div class="section-shell citation-grid">
+        <div>
+          <p class="section-kicker">06 · Citation</p>
+          <h2>Cite MoEAD.</h2>
+          <p>If MoEAD is useful in your research on real-time diffusion planning, sparse Mixture-of-Experts, or end-to-end autonomous driving, please cite our paper:</p>
+          <div class="citation-actions">
+            <a class="button button-arxiv" href="https://arxiv.org/abs/2612.43201" target="_blank" rel="noopener">↗ arXiv:2612.43201</a>
+            <a class="button button-primary" href="paper.pdf" target="_blank" rel="noopener">Download PDF</a>
+          </div>
+        </div>
+        <div class="bibtex-box">
+          <div class="bibtex-top">
+            <span>BibTeX · arXiv:2612.43201</span>
+            <button class="text-button" id="copy-bibtex">Copy BibTeX</button>
+          </div>
+<pre id="bibtex-code">@article{zhang2026moead,
+  title   = {MoEAD: Efficient Heterogeneous Behavior Mixture-of-Experts for Real-Time End-to-End Diffusion Driving},
+  author  = {Zhang, Runxi and Chen, Hengke and Liao, Wenlong and Xue, Hui and Li, Wenhao and Jin, Bo},
+  journal = {arXiv preprint arXiv:2612.43201},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.43201}
+}</pre>
+          <span class="copy-status" id="bibtex-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="section-shell">
+      <a class="brand footer-brand" href="#top"><span class="brand-mark">M</span><span>MoEAD</span></a>
+      <p>Tongji University &amp; Coowa Robotics Co., Ltd. · Real-Time End-to-End Diffusion Driving</p>
+      <div class="footer-links">
+        <a href="https://arxiv.org/abs/2612.43201" target="_blank" rel="noopener">arXiv</a>
+        <a href="paper.pdf" target="_blank" rel="noopener">PDF</a>
+        <a href="https://github.com/COOWAI/MoEAD" target="_blank" rel="noopener">GitHub</a>
+        <a href="#top">Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="media-dialog" aria-label="Enlarged figure preview">
+    <button id="close-dialog" aria-label="Close preview">×</button>
+    <img id="dialog-image" src="" alt="">
+    <p id="dialog-caption"></p>
+  </dialog>
+</body>
+</html>

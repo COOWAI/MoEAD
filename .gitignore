@@ -1,0 +1,23 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Training / evaluation outputs & checkpoints
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.npy
+*_shards/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+*.swp

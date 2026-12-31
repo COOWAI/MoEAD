@@ -1,0 +1,28 @@
+{
+  "model_name": "MoEAD-R34",
+  "assets": {
+    "official_checkpoint": "${MOEAD_ASSETS_DIR}/diffusiondrive_navsim_88p1_PDMS",
+    "official_checkpoint_sha256": "008ffc39cc6c57ff9007025217e601f408818afa036c0bae4e543907993a005b",
+    "backbone": "${MOEAD_ASSETS_DIR}/resnet34.a1_in1k.bin",
+    "anchors": "${MOEAD_ASSETS_DIR}/kmeans_navsim_traj_20.npy",
+    "frozen_ranker_checkpoint": "${MOEAD_ASSETS_DIR}/trajectory_ranker_435k.pt"
+  },
+  "data": {
+    "navtest_log_path": "${MOEAD_DATA_DIR}/navsim_logs/test",
+    "navtest_sensor_blobs": "${MOEAD_DATA_DIR}/sensor_blobs/test",
+    "navtest_metric_cache": "${MOEAD_DATA_DIR}/cache/navtest_metric_cache"
+  },
+  "model": {
+    "num_decoder_layers": 2,
+    "expert_ffn_dim": 512,
+    "top_k": 2,
+    "router_noise_std": 0.0,
+    "detach_cls": true
+  },
+  "safety_check": {
+    "alpha_dac": 0.02,
+    "alpha_obs": 0.04,
+    "beta_center": 0.02,
+    "prog_mult_guarded120": 0.985
+  }
+}

@@ -1,0 +1,911 @@
+{
+  "benchmark": "NAVSIM v1.1 navtest (12,146 closed-loop scenes)",
+  "train_val_split": {
+    "train": 85109,
+    "validation": 18179,
+    "navtest": 12146
+  },
+  "controlled_official_baselines": {
+    "official_native_20": {
+      "NC": 98.23,
+      "DAC": 96.25,
+      "TTC": 94.75,
+      "Comf": 99.98,
+      "EP": 82.23,
+      "DDC": 98.11,
+      "PDMS": 88.0868
+    },
+    "official_ranker_20": {
+      "NC": 98.12,
+      "DAC": 97.01,
+      "TTC": 93.72,
+      "Comf": 99.98,
+      "EP": 84.29,
+      "DDC": 97.51,
+      "PDMS": 88.8781
+    },
+    "official_ranker_100_5draws": {
+      "NC": 98.11,
+      "DAC": 96.94,
+      "TTC": 93.64,
+      "Comf": 99.98,
+      "EP": 84.34,
+      "DDC": 97.42,
+      "PDMS": 88.815
+    },
+    "official_ranker_120_6draws": {
+      "NC": 98.09,
+      "DAC": 96.92,
+      "TTC": 93.63,
+      "Comf": 99.97,
+      "EP": 84.34,
+      "DDC": 97.41,
+      "PDMS": 88.7993
+    }
+  },
+  "moead_3seed_official_eval": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "strict_unseen_val_calibration": {
+      "val_scenes": 2000,
+      "val_oracle_120": 99.0124,
+      "val_oracle_safe100": 98.953,
+      "ranker_20": {
+        "base_val_pdms": 93.537,
+        "best_val_pdms": 93.6252,
+        "gain_val": 0.0882,
+        "alpha_dac": 0.02,
+        "alpha_obs": 0.04,
+        "beta_center": 0.02,
+        "prog_mult": 1.0
+      },
+      "full_120": {
+        "base_val_pdms": 93.6532,
+        "best_val_pdms": 93.7737,
+        "gain_val": 0.1205,
+        "alpha_dac": 0.02,
+        "alpha_obs": 0.0,
+        "beta_center": 0.02,
+        "prog_mult": 1.0
+      },
+      "guarded_120": {
+        "base_val_pdms": 93.6532,
+        "best_val_pdms": 93.8105,
+        "gain_val": 0.1573,
+        "alpha_dac": 0.02,
+        "alpha_obs": 0.04,
+        "beta_center": 0.02,
+        "prog_mult": 0.985
+      },
+      "safebank_100": {
+        "base_val_pdms": 93.681,
+        "best_val_pdms": 93.8063,
+        "gain_val": 0.1253,
+        "alpha_dac": 0.02,
+        "alpha_obs": 0.04,
+        "beta_center": 0.02,
+        "prog_mult": 1.0
+      }
+    },
+    "aggregate_mean_std": {
+      "ranker_20_base": {
+        "NC": 98.08,
+        "DAC": 97.28,
+        "TTC": 93.9,
+        "Comf": 99.99,
+        "EP": 85.46,
+        "DDC": 97.32,
+        "PDMS_mean": 89.5746,
+        "PDMS_std": 0.0247
+      },
+      "ranker_20_valcal": {
+        "NC": 98.06,
+        "DAC": 97.42,
+        "TTC": 93.91,
+        "Comf": 99.99,
+        "EP": 85.51,
+        "DDC": 97.37,
+        "PDMS_mean": 89.671,
+        "PDMS_std": 0.0273
+      },
+      "full_120_base": {
+        "NC": 98.08,
+        "DAC": 97.45,
+        "TTC": 93.89,
+        "Comf": 99.98,
+        "EP": 85.62,
+        "DDC": 97.24,
+        "PDMS_mean": 89.7219,
+        "PDMS_std": 0.0848
+      },
+      "full_120_valcal": {
+        "NC": 98.1,
+        "DAC": 97.61,
+        "TTC": 93.97,
+        "Comf": 99.99,
+        "EP": 85.73,
+        "DDC": 97.31,
+        "PDMS_mean": 89.8936,
+        "PDMS_std": 0.0661
+      },
+      "guarded_120_valcal": {
+        "NC": 98.16,
+        "DAC": 97.63,
+        "TTC": 94.21,
+        "Comf": 99.99,
+        "EP": 85.65,
+        "DDC": 97.33,
+        "PDMS_mean": 89.9838,
+        "PDMS_std": 0.0667
+      },
+      "safebank_100_base": {
+        "NC": 98.15,
+        "DAC": 97.46,
+        "TTC": 94.19,
+        "Comf": 99.98,
+        "EP": 85.55,
+        "DDC": 97.28,
+        "PDMS_mean": 89.8334,
+        "PDMS_std": 0.0598
+      },
+      "safebank_100_valcal": {
+        "NC": 98.16,
+        "DAC": 97.63,
+        "TTC": 94.21,
+        "Comf": 99.99,
+        "EP": 85.64,
+        "DDC": 97.34,
+        "PDMS_mean": 89.9846,
+        "PDMS_std": 0.0624
+      }
+    },
+    "per_seed_peak_s43": {
+      "ranker_20_base_s43": {
+        "NC": 98.09,
+        "DAC": 97.31,
+        "TTC": 93.92,
+        "Comf": 99.99,
+        "EP": 85.48,
+        "DDC": 97.31,
+        "PDMS": 89.5987
+      },
+      "ranker_20_valcal_s43": {
+        "NC": 98.06,
+        "DAC": 97.46,
+        "TTC": 93.9,
+        "Comf": 99.98,
+        "EP": 85.52,
+        "DDC": 97.34,
+        "PDMS": 89.6925
+      },
+      "full_120_base_s43": {
+        "NC": 98.03,
+        "DAC": 97.57,
+        "TTC": 93.85,
+        "Comf": 99.97,
+        "EP": 85.68,
+        "DDC": 97.25,
+        "PDMS": 89.7844
+      },
+      "full_120_valcal_s43": {
+        "NC": 98.06,
+        "DAC": 97.7,
+        "TTC": 93.97,
+        "Comf": 99.98,
+        "EP": 85.77,
+        "DDC": 97.29,
+        "PDMS": 89.9622
+      },
+      "guarded_120_valcal_s43": {
+        "NC": 98.11,
+        "DAC": 97.71,
+        "TTC": 94.2,
+        "Comf": 99.98,
+        "EP": 85.7,
+        "DDC": 97.32,
+        "PDMS": 90.041
+      },
+      "safebank_100_base_s43": {
+        "NC": 98.08,
+        "DAC": 97.55,
+        "TTC": 94.18,
+        "Comf": 99.98,
+        "EP": 85.56,
+        "DDC": 97.28,
+        "PDMS": 89.8728
+      },
+      "safebank_100_valcal_s43": {
+        "NC": 98.11,
+        "DAC": 97.72,
+        "TTC": 94.2,
+        "Comf": 99.98,
+        "EP": 85.68,
+        "DDC": 97.32,
+        "PDMS": 90.0393
+      }
+    },
+    "per_seed_s42": {
+      "ranker_20_base_s42": {
+        "NC": 98.06,
+        "DAC": 97.25,
+        "TTC": 93.87,
+        "Comf": 99.99,
+        "EP": 85.43,
+        "DDC": 97.32,
+        "PDMS": 89.5407
+      },
+      "ranker_20_valcal_s42": {
+        "NC": 98.04,
+        "DAC": 97.41,
+        "TTC": 93.86,
+        "Comf": 99.99,
+        "EP": 85.46,
+        "DDC": 97.39,
+        "PDMS": 89.6325
+      },
+      "full_120_base_s42": {
+        "NC": 98.1,
+        "DAC": 97.33,
+        "TTC": 93.86,
+        "Comf": 99.98,
+        "EP": 85.52,
+        "DDC": 97.25,
+        "PDMS": 89.6021
+      },
+      "full_120_valcal_s42": {
+        "NC": 98.13,
+        "DAC": 97.52,
+        "TTC": 93.93,
+        "Comf": 99.99,
+        "EP": 85.66,
+        "DDC": 97.32,
+        "PDMS": 89.8042
+      },
+      "guarded_120_valcal_s42": {
+        "NC": 98.17,
+        "DAC": 97.57,
+        "TTC": 94.11,
+        "Comf": 100.0,
+        "EP": 85.6,
+        "DDC": 97.36,
+        "PDMS": 89.8903
+      },
+      "safebank_100_base_s42": {
+        "NC": 98.18,
+        "DAC": 97.38,
+        "TTC": 94.12,
+        "Comf": 99.98,
+        "EP": 85.5,
+        "DDC": 97.31,
+        "PDMS": 89.7488
+      },
+      "safebank_100_valcal_s42": {
+        "NC": 98.18,
+        "DAC": 97.57,
+        "TTC": 94.12,
+        "Comf": 100.0,
+        "EP": 85.6,
+        "DDC": 97.36,
+        "PDMS": 89.8972
+      }
+    },
+    "per_seed_s44": {
+      "ranker_20_base_s44": {
+        "NC": 98.09,
+        "DAC": 97.27,
+        "TTC": 93.92,
+        "Comf": 100.0,
+        "EP": 85.48,
+        "DDC": 97.32,
+        "PDMS": 89.5845
+      },
+      "ranker_20_valcal_s44": {
+        "NC": 98.08,
+        "DAC": 97.4,
+        "TTC": 93.97,
+        "Comf": 100.0,
+        "EP": 85.53,
+        "DDC": 97.37,
+        "PDMS": 89.6882
+      },
+      "full_120_base_s44": {
+        "NC": 98.11,
+        "DAC": 97.44,
+        "TTC": 93.97,
+        "Comf": 99.98,
+        "EP": 85.68,
+        "DDC": 97.23,
+        "PDMS": 89.7793
+      },
+      "full_120_valcal_s44": {
+        "NC": 98.12,
+        "DAC": 97.6,
+        "TTC": 93.99,
+        "Comf": 99.98,
+        "EP": 85.75,
+        "DDC": 97.31,
+        "PDMS": 89.9144
+      },
+      "guarded_120_valcal_s44": {
+        "NC": 98.2,
+        "DAC": 97.6,
+        "TTC": 94.31,
+        "Comf": 99.98,
+        "EP": 85.66,
+        "DDC": 97.33,
+        "PDMS": 90.0201
+      },
+      "safebank_100_base_s44": {
+        "NC": 98.18,
+        "DAC": 97.45,
+        "TTC": 94.27,
+        "Comf": 99.98,
+        "EP": 85.58,
+        "DDC": 97.25,
+        "PDMS": 89.8785
+      },
+      "safebank_100_valcal_s44": {
+        "NC": 98.2,
+        "DAC": 97.6,
+        "TTC": 94.32,
+        "Comf": 99.98,
+        "EP": 85.65,
+        "DDC": 97.33,
+        "PDMS": 90.0173
+      }
+    }
+  },
+  "moead_deterministic_z0_and_antithetic": {
+    "z0_native_20": {
+      "NC": 98.15,
+      "DAC": 96.19,
+      "TTC": 94.65,
+      "Comf": 100.0,
+      "EP": 83.57,
+      "DDC": 98.05,
+      "PDMS": 88.5502
+    },
+    "z0_ranker_20_valcal": {
+      "NC": 97.89,
+      "DAC": 97.24,
+      "TTC": 93.68,
+      "Comf": 99.99,
+      "EP": 85.48,
+      "DDC": 97.3,
+      "PDMS": 89.4321
+    },
+    "z0_full_120_valcal": {
+      "NC": 97.98,
+      "DAC": 97.46,
+      "TTC": 93.65,
+      "Comf": 99.98,
+      "EP": 85.78,
+      "DDC": 97.2,
+      "PDMS": 89.6712
+    },
+    "z0_guarded_120_valcal": {
+      "NC": 97.98,
+      "DAC": 97.46,
+      "TTC": 93.75,
+      "Comf": 99.98,
+      "EP": 85.69,
+      "DDC": 97.26,
+      "PDMS": 89.674
+    },
+    "z0_safebank_100_valcal": {
+      "NC": 97.98,
+      "DAC": 97.46,
+      "TTC": 93.76,
+      "Comf": 99.98,
+      "EP": 85.68,
+      "DDC": 97.26,
+      "PDMS": 89.6731
+    },
+    "antithetic_2draw_200_valcal": {
+      "NC": 98.06,
+      "DAC": 97.65,
+      "TTC": 94.23,
+      "Comf": 99.98,
+      "EP": 85.62,
+      "DDC": 97.23,
+      "PDMS": 89.9662
+    },
+    "z0_plus_antithetic_300_valcal": {
+      "NC": 98.04,
+      "DAC": 97.63,
+      "TTC": 94.07,
+      "Comf": 99.98,
+      "EP": 85.67,
+      "DDC": 97.25,
+      "PDMS": 89.9183
+    }
+  },
+  "paired_single_seed_eval_seed0": {
+    "note": "Identical seed=0 eval script (eval_navtest_v2) across all 5 trained models. Note: legacy_ranker_100 excludes LaneChange (keeps Progress), whereas SafeBank-100 excludes Progress (keeps LaneChange).",
+    "moead_anchorgrad": {
+      "router_usage_mean": [
+        0.3161,
+        0.1433,
+        0.2214,
+        0.3192
+      ],
+      "branch_counts_120": [
+        857,
+        3268,
+        2239,
+        2207,
+        2682,
+        893
+      ],
+      "metrics": {
+        "native_argmax": {
+          "NC": 98.34,
+          "DAC": 96.27,
+          "TTC": 94.99,
+          "Comf": 99.99,
+          "EP": 82.75,
+          "DDC": 98.1,
+          "PDMS": 88.4114
+        },
+        "legacy_ranker_20": {
+          "NC": 98.1,
+          "DAC": 97.3,
+          "TTC": 93.89,
+          "Comf": 99.98,
+          "EP": 85.49,
+          "DDC": 97.31,
+          "PDMS": 89.6146
+        },
+        "legacy_ranker_80": {
+          "NC": 97.97,
+          "DAC": 97.3,
+          "TTC": 93.88,
+          "Comf": 100.0,
+          "EP": 85.69,
+          "DDC": 97.26,
+          "PDMS": 89.6581
+        },
+        "legacy_ranker_100": {
+          "NC": 98.01,
+          "DAC": 97.35,
+          "TTC": 93.92,
+          "Comf": 100.0,
+          "EP": 85.63,
+          "DDC": 97.31,
+          "PDMS": 89.6812
+        },
+        "legacy_ranker_120": {
+          "NC": 98.05,
+          "DAC": 97.44,
+          "TTC": 94.04,
+          "Comf": 99.99,
+          "EP": 85.56,
+          "DDC": 97.27,
+          "PDMS": 89.7535
+        }
+      }
+    },
+    "hom_moe_anchorgrad": {
+      "router_usage_mean": [
+        0.3038,
+        0.1832,
+        0.2683,
+        0.2447
+      ],
+      "metrics": {
+        "native_argmax": {
+          "NC": 98.41,
+          "DAC": 96.28,
+          "TTC": 95.05,
+          "Comf": 99.98,
+          "EP": 82.85,
+          "DDC": 98.11,
+          "PDMS": 88.4936
+        },
+        "legacy_ranker_20": {
+          "NC": 98.04,
+          "DAC": 96.92,
+          "TTC": 93.81,
+          "Comf": 99.96,
+          "EP": 85.32,
+          "DDC": 97.19,
+          "PDMS": 89.233
+        },
+        "legacy_ranker_80": {
+          "NC": 97.93,
+          "DAC": 96.97,
+          "TTC": 93.77,
+          "Comf": 99.93,
+          "EP": 85.66,
+          "DDC": 97.14,
+          "PDMS": 89.3871
+        },
+        "legacy_ranker_100": {
+          "NC": 97.86,
+          "DAC": 96.99,
+          "TTC": 93.72,
+          "Comf": 99.95,
+          "EP": 85.53,
+          "DDC": 97.13,
+          "PDMS": 89.3243
+        },
+        "legacy_ranker_120": {
+          "NC": 97.9,
+          "DAC": 97.09,
+          "TTC": 93.82,
+          "Comf": 99.95,
+          "EP": 85.48,
+          "DDC": 97.13,
+          "PDMS": 89.4123
+        }
+      }
+    },
+    "moead_naive_sum_wo_anchorgrad": {
+      "router_usage_mean": [
+        0.3718,
+        0.2158,
+        0.2098,
+        0.2026
+      ],
+      "metrics": {
+        "native_argmax": {
+          "NC": 98.17,
+          "DAC": 96.29,
+          "TTC": 94.66,
+          "Comf": 99.99,
+          "EP": 82.34,
+          "DDC": 98.18,
+          "PDMS": 88.1059
+        },
+        "legacy_ranker_20": {
+          "NC": 97.97,
+          "DAC": 97.1,
+          "TTC": 93.56,
+          "Comf": 99.98,
+          "EP": 85.16,
+          "DDC": 97.26,
+          "PDMS": 89.2385
+        },
+        "legacy_ranker_80": {
+          "NC": 98.0,
+          "DAC": 97.46,
+          "TTC": 93.67,
+          "Comf": 99.99,
+          "EP": 85.57,
+          "DDC": 97.23,
+          "PDMS": 89.6049
+        },
+        "legacy_ranker_100": {
+          "NC": 97.99,
+          "DAC": 97.55,
+          "TTC": 93.57,
+          "Comf": 99.99,
+          "EP": 85.59,
+          "DDC": 97.22,
+          "PDMS": 89.6143
+        },
+        "legacy_ranker_120": {
+          "NC": 98.02,
+          "DAC": 97.47,
+          "TTC": 93.62,
+          "Comf": 99.99,
+          "EP": 85.55,
+          "DDC": 97.19,
+          "PDMS": 89.5898
+        }
+      }
+    },
+    "moead_nash_mtl": {
+      "router_usage_mean": [
+        0.3156,
+        0.1785,
+        0.2599,
+        0.246
+      ],
+      "metrics": {
+        "native_argmax": {
+          "NC": 98.29,
+          "DAC": 96.39,
+          "TTC": 94.91,
+          "Comf": 99.99,
+          "EP": 82.93,
+          "DDC": 98.09,
+          "PDMS": 88.5195
+        },
+        "legacy_ranker_20": {
+          "NC": 98.01,
+          "DAC": 97.1,
+          "TTC": 93.63,
+          "Comf": 99.98,
+          "EP": 85.38,
+          "DDC": 97.34,
+          "PDMS": 89.3212
+        },
+        "legacy_ranker_80": {
+          "NC": 98.0,
+          "DAC": 97.18,
+          "TTC": 93.56,
+          "Comf": 99.93,
+          "EP": 85.82,
+          "DDC": 97.13,
+          "PDMS": 89.5086
+        },
+        "legacy_ranker_100": {
+          "NC": 97.98,
+          "DAC": 97.18,
+          "TTC": 93.63,
+          "Comf": 99.94,
+          "EP": 85.72,
+          "DDC": 97.12,
+          "PDMS": 89.4916
+        },
+        "legacy_ranker_120": {
+          "NC": 98.01,
+          "DAC": 97.31,
+          "TTC": 93.74,
+          "Comf": 99.94,
+          "EP": 85.64,
+          "DDC": 97.14,
+          "PDMS": 89.579
+        }
+      }
+    },
+    "moead_v5_aligned_mtl": {
+      "note": "Uses extended v5 architecture (per-expert reg adapters + 0.25m semantic injection + aux-loss-free bias router).",
+      "router_usage_mean": [
+        0.4761,
+        0.1582,
+        0.2171,
+        0.1486
+      ],
+      "metrics": {
+        "native_argmax": {
+          "NC": 98.45,
+          "DAC": 96.41,
+          "TTC": 95.36,
+          "Comf": 99.99,
+          "EP": 82.09,
+          "DDC": 98.13,
+          "PDMS": 88.4171
+        },
+        "legacy_ranker_20": {
+          "NC": 98.04,
+          "DAC": 97.32,
+          "TTC": 94.06,
+          "Comf": 99.97,
+          "EP": 85.42,
+          "DDC": 97.27,
+          "PDMS": 89.6419
+        },
+        "legacy_ranker_80": {
+          "NC": 97.95,
+          "DAC": 97.32,
+          "TTC": 93.84,
+          "Comf": 99.98,
+          "EP": 85.78,
+          "DDC": 97.18,
+          "PDMS": 89.6941
+        },
+        "legacy_ranker_100": {
+          "NC": 98.02,
+          "DAC": 97.36,
+          "TTC": 93.97,
+          "Comf": 99.98,
+          "EP": 85.76,
+          "DDC": 97.2,
+          "PDMS": 89.7726
+        },
+        "legacy_ranker_120": {
+          "NC": 98.03,
+          "DAC": 97.39,
+          "TTC": 93.97,
+          "Comf": 99.98,
+          "EP": 85.61,
+          "DDC": 97.2,
+          "PDMS": 89.7265
+        }
+      }
+    },
+    "moead_v5_anchorgrad_3seed": {
+      "note": "Same v5 architecture with L_bal + AnchorGrad across 3 seeds.",
+      "aggregate_mean_std": {
+        "ranker_20": {
+          "NC": 98.13,
+          "DAC": 97.2,
+          "TTC": 94.05,
+          "Comf": 99.99,
+          "EP": 85.3,
+          "DDC": 97.26,
+          "PDMS_mean": 89.5418,
+          "PDMS_std": 0.0246
+        },
+        "ranker_120": {
+          "NC": 98.06,
+          "DAC": 97.37,
+          "TTC": 94.04,
+          "Comf": 99.98,
+          "EP": 85.47,
+          "DDC": 97.21,
+          "PDMS_mean": 89.6842,
+          "PDMS_std": 0.1377
+        },
+        "safebank_100": {
+          "NC": 98.1,
+          "DAC": 97.41,
+          "TTC": 94.22,
+          "Comf": 99.97,
+          "EP": 85.36,
+          "DDC": 97.24,
+          "PDMS_mean": 89.7402,
+          "PDMS_std": 0.0799
+        },
+        "safebank_100_sem": {
+          "NC": 98.1,
+          "DAC": 97.41,
+          "TTC": 94.25,
+          "Comf": 99.97,
+          "EP": 85.37,
+          "DDC": 97.25,
+          "PDMS_mean": 89.7593,
+          "PDMS_std": 0.0676
+        },
+        "safebank_100_semdac": {
+          "NC": 98.1,
+          "DAC": 97.63,
+          "TTC": 94.27,
+          "Comf": 99.97,
+          "EP": 85.51,
+          "DDC": 97.3,
+          "PDMS_mean": 89.9351,
+          "PDMS_std": 0.0622
+        },
+        "full_120_sem": {
+          "NC": 98.05,
+          "DAC": 97.38,
+          "TTC": 94.09,
+          "Comf": 99.98,
+          "EP": 85.48,
+          "DDC": 97.22,
+          "PDMS_mean": 89.7141,
+          "PDMS_std": 0.1208
+        },
+        "guarded_120_sem": {
+          "NC": 98.1,
+          "DAC": 97.43,
+          "TTC": 94.28,
+          "Comf": 99.98,
+          "EP": 85.41,
+          "DDC": 97.25,
+          "PDMS_mean": 89.7959,
+          "PDMS_std": 0.0764
+        }
+      }
+    }
+  },
+  "single_expert_causal_and_loo_suite": {
+    "note": "Paired evaluation on full 12,146 navtest in a single forward pass (scripts/eval_ablation_suite.py).",
+    "causal_isolated_20c": {
+      "shared": {
+        "NC": 98.25,
+        "DAC": 97.14,
+        "TTC": 94.48,
+        "Comf": 99.98,
+        "EP": 84.49,
+        "DDC": 97.48,
+        "PDMS": 89.3537
+      },
+      "progress": {
+        "NC": 97.72,
+        "DAC": 97.18,
+        "TTC": 93.08,
+        "Comf": 99.89,
+        "EP": 85.71,
+        "DDC": 97.25,
+        "PDMS": 89.2073
+      },
+      "turn": {
+        "NC": 98.14,
+        "DAC": 97.2,
+        "TTC": 94.31,
+        "Comf": 99.97,
+        "EP": 85.46,
+        "DDC": 97.27,
+        "PDMS": 89.7046
+      },
+      "yield": {
+        "NC": 98.16,
+        "DAC": 97.27,
+        "TTC": 93.91,
+        "Comf": 99.99,
+        "EP": 85.47,
+        "DDC": 97.38,
+        "PDMS": 89.6044
+      },
+      "lane_change": {
+        "NC": 98.33,
+        "DAC": 97.54,
+        "TTC": 93.94,
+        "Comf": 99.91,
+        "EP": 77.86,
+        "DDC": 97.3,
+        "PDMS": 86.5637
+      }
+    },
+    "leave_one_out_from_120c": {
+      "full_120": {
+        "NC": 98.05,
+        "DAC": 97.52,
+        "TTC": 93.93,
+        "Comf": 99.98,
+        "EP": 85.69,
+        "DDC": 97.19,
+        "PDMS": 89.8267
+      },
+      "wo_progress_safebank100": {
+        "NC": 98.12,
+        "DAC": 97.53,
+        "TTC": 94.25,
+        "Comf": 99.98,
+        "EP": 85.62,
+        "DDC": 97.25,
+        "PDMS": 89.9401
+      },
+      "wo_turn": {
+        "NC": 98.04,
+        "DAC": 97.5,
+        "TTC": 93.95,
+        "Comf": 99.98,
+        "EP": 85.6,
+        "DDC": 97.2,
+        "PDMS": 89.7701
+      },
+      "wo_yield": {
+        "NC": 98.03,
+        "DAC": 97.51,
+        "TTC": 94.03,
+        "Comf": 99.98,
+        "EP": 85.59,
+        "DDC": 97.19,
+        "PDMS": 89.8072
+      },
+      "wo_lane_change": {
+        "NC": 98.01,
+        "DAC": 97.43,
+        "TTC": 93.94,
+        "Comf": 100.0,
+        "EP": 85.76,
+        "DDC": 97.23,
+        "PDMS": 89.8089
+      }
+    }
+  },
+  "runtime_benchmark_authoritative_rtx_pro_6000": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "protocol": {
+      "batch_size": 1,
+      "warmup_iters": 50,
+      "timed_iters": 200,
+      "input_source": "Real NAVSIM navtest single-frame sensor features (200 scenes)",
+      "timer": "torch.cuda.Event(enable_timing=True) + pre/post torch.cuda.synchronize()",
+      "idle_gpu_guard": "Physical GPU 1 verified <5% utilization before and after each block"
+    },
+    "cuda_graph_fp32_200scene_parity": {
+      "cudagraph_fp32_top1_match_pct": 100.0,
+      "cudagraph_fp32_mean_ade_m": 0.0,
+      "cudagraph_fp16_top1_match_pct": 89.0,
+      "cudagraph_fp16_mean_ade_m": 0.074374
+    },
+    "parameter_counts": {
+      "moead_decoder_trainable": 12563770,
+      "hom_moe_decoder_trainable": 13097258,
+      "frozen_ranker_trainable": 435334,
+      "frozen_ranker_total_with_status_buffers": 437638,
+      "moead_full_total_m": 69.49,
+      "moead_full_active_per_query_m": 65.12,
+      "moead_full_touched_multibranch_m": 69.22
+    }
+  }
+}
